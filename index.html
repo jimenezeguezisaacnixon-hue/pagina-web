@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Datos de personal</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <h2>Datos de personal</h2>
+  <p id="mensaje"></p>
+
+  <div class="hoja">
+    <table>
+      <thead id="cabecera"></thead>
+      <tbody id="filas"></tbody>
+    </table>
+  </div>
+
+  <script>
+    // Los datos se guardan en variables: al recargar la página se reinician.
+    let personas = [
+      { codigo: 1, nombre: "Ana Pérez", edad: "25", ciudad: "Guayaquil" }
+    ];
+    let siguiente = 2;
+
+    // [campo, título, tipo, ancho]
+    const columnas = [
+      ["nombre", "NOMBRE", "text", 250], ["edad", "EDAD", "number", 70],
+      ["ciudad", "CIUDAD", "text", 120], ["telefono", "TELEFONO", "tel", 120],
+      ["sexo", "SEXO", "select", 110], ["email", "EMAIL", "email", 180],
+      ["fechanac", "FECHANAC", "date", 140], ["salario", "SALARIO", "number", 100],
+      ["profesion", "PROFESION", "text", 150]
+    ];
+
+    const cuerpo = document.getElementById("filas");
+
+    function crear(etiqueta, texto) {
+      const e = document.createElement(etiqueta);
+      if (texto !== undefined) e.textContent = texto;
+      return e;
+    }
+
+    function avisar(texto, esError) {
+      const m = document.getElementById("mensaje");
+      m.textContent = texto;
+      m.className = esError ? "error" : "";
+    }
+
+    // Crea una fila; si no recibe persona, es la fila para agregar
+    function crearFila(persona) {
+      const tr = crear("tr");
+      const num = crear("td", persona ? persona.codigo : "*");
+      num.className = "num";
+      tr.appendChild(num);
+
+      const controles = {};
+      columnas.forEach(function ([campo, titulo, tipo, ancho]) {
+        const td = crear("td");
+        td.style.minWidth = ancho + "px";
+        let control;
+        if (tipo === "select") {
+          control = crear("select");
+          ["", "Femenino", "Masculino", "Otro"].forEach(s => control.appendChild(crear("option", s)));
+        } else {
+          control = crear("input");
+          control.type = tipo;
+          if (campo === "salario") { control.step = "0.01"; control.min = "0"; }
+        }
+        control.setAttribute("aria-label", titulo);
+        control.value = persona ? persona[campo] || "" : "";
+        controles[campo] = control;
+        td.appendChild(control);
+        tr.appendChild(td);
+      });
+
+      const acciones = crear("td");
+      const boton = crear("button", persona ? "Guardar" : "Agregar");
+      boton.onclick = () => guardar(persona, controles);
+      acciones.appendChild(boton);
+      if (persona) {
+        const borrar = crear("button", "Eliminar");
+        borrar.onclick = () => eliminar(persona.codigo);
+        acciones.appendChild(borrar);
+      }
+      tr.appendChild(acciones);
+      return tr;
+    }
+
+    function guardar(persona, controles) {
+      const datos = {};
+      for (const campo in controles) datos[campo] = controles[campo].value.trim();
+      const edad = Number(datos.edad);
+
+      if (!datos.nombre) return avisar("Escribe un nombre.", true);
+      if (datos.edad === "" || !Number.isInteger(edad) || edad < 0 || edad > 120)
+        return avisar("La edad debe ser un número entero entre 0 y 120.", true);
+      if (!controles.email.checkValidity()) return avisar("El email no es válido.", true);
+      if (datos.salario && Number(datos.salario) < 0) return avisar("El salario no puede ser negativo.", true);
+
+      if (persona) {
+        Object.assign(persona, datos);
+        avisar("¡Registro actualizado!");
+      } else {
+        personas.push({ codigo: siguiente++, ...datos });
+        avisar("¡Registro guardado!");
+      }
+      dibujar();
+    }
+
+    function eliminar(codigo) {
+      if (!confirm("¿Eliminar este registro?")) return;
+      personas = personas.filter(p => p.codigo !== codigo);
+      avisar("Registro eliminado.");
+      dibujar();
+    }
+
+    function dibujar() {
+      cuerpo.innerHTML = "";
+      personas.forEach(p => cuerpo.appendChild(crearFila(p)));
+      cuerpo.appendChild(crearFila(null));
+    }
+
+    const tr = crear("tr");
+    ["CODIGO", ...columnas.map(c => c[1]), ""].forEach(t => tr.appendChild(crear("th", t)));
+    document.getElementById("cabecera").appendChild(tr);
+    dibujar();
+  </script>
+</body>
+</html>

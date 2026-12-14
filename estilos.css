@@ -1,0 +1,11 @@
+body { font-family: Calibri, Arial, sans-serif; margin: 20px; }
+.hoja { overflow-x: auto; }
+table { border-collapse: collapse; }
+th, td { border: 1px solid #c8c8c8; padding: 0; white-space: nowrap; }
+th { background: #9dc3e6; padding: 6px 8px; font-weight: normal; text-align: left; }
+.num { padding: 0 8px; background: #f2f2f2; }
+input, select { border: 0; padding: 6px; font: inherit; width: 100%; box-sizing: border-box; background: transparent; }
+input:focus, select:focus { outline: 2px solid #217346; }
+button { margin: 2px; cursor: pointer; }
+#mensaje { color: #217346; min-height: 1.2em; }
+#mensaje.error { color: #c0392b; }
